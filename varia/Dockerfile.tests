@@ -27,14 +27,12 @@ RUN apt-get update && \
     apt-get install -y libacl1-dev && \
     rm -rf /var/lib/apt/lists/*
 RUN if test -n "$components"; then rustup component add $components; fi
-# Build Cargo dependencies for cache
+# Cache built dependencies (using dummy main project)
 COPY Cargo.toml ./
 RUN mkdir src/ && \
-	echo 'pub fn main() {println!("dummy function")}' > src/lib.rs && \
-	cargo build --lib $buildflags --color=always && \
-	rm -rfv target/*/build/posix-acl \
-	        target/*/deps/posix_acl-* \
-	        target/*/.fingerprint/posix-acl-*
+    echo 'pub fn main() {println!("dummy function")}' > src/lib.rs && \
+    cargo build --lib $buildflags --color=always && \
+    cargo clean --package=posix-acl
 
 # Do the actual build
 COPY . .
